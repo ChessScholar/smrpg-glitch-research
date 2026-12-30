@@ -43,5 +43,5 @@ Folder names, the game path and the author name were changed for this repository
 ## Not here
 - **The game and tables made from it.** `maps.lua` and `maps2.lua` (floor maps) are made from your game by `mkmap.py` and `mkfl.py`, `world_us.lua` and the clip targets by the tools in `bot/analysis/tools`. `opcode_descriptions.txt` and `names.json` come from the Lazy Shell editor (its lists of event commands and names).
 - **Save files and save states**, the numbered practice saves included.
-- **Files with inputs by the TASer 0xwas**, until 0xwas agrees: the maker of the 13:43 credits movie, the test at the lowest box height, and the replay of that movie in Snes9x.
+- **Some files with inputs by the TASer 0xwas**: the script that put the 13:43.6 credits movie together (the movie itself is in [movies/](../movies/README.md)), the test at the lowest box height, and the replay of that movie in Snes9x.
 - About 3,000 other files: older versions, one-off tests without a result, raw output and logs. Need one? [Open an issue](../../../issues) and name the folder.

@@ -5,7 +5,7 @@ Answers: which file, what it needs, where the Resets are. Frames counted from 0 
 | File | What | Resets (frame / Reset Instruction) | Plays |
 |---|---|---|---|
 | not in the repository | credits 13:43.54 (D at frame 49,494), with an opening by 0xwas | 16194 / 9246, 19173 / 9059 | 3/3 |
-| not in the repository | credits 13:43.6 (D at 49,497), parts by 0xwas | 16197 / 9232, 19176 / 9059 | 3/3 |
+| `SMRPG_JP_Credits_TAS_1343.bk2` | credits 13:43.6 (D at 49,497), last press 7:19.4. Parts of the opening by **0xwas**: file select, name entry, Bowser fight and the way through Mario's house | 16197 / 9232, 19176 / 9059 | 3/3 |
 | not in the repository | credits 13:51.9, parts by 0xwas | | 3/3 |
 | `SMRPG_JP_Credits_TAS_baseline.bk2` | credits 17:13 (D at 62,080), last press 8:40 | 17365 / 9232 | 4/4 |
 | `SMRPG_JP_Credits_no_saved_games_58min.bk2` | credits 58:12.6 (D at 209,900), 12 Resets | see the guide | 3/3 + 4/4 disproof |
@@ -13,6 +13,7 @@ Answers: which file, what it needs, where the Resets are. Frames counted from 0 
 | `SMRPG_JP_Factory_first_save.bk2` | Factory 6:04 | / 9232 | 3/3 |
 | `SMRPG_JP_Factory_normal_saves.bk2` | Factory 52 min; the first 49 minutes are ChessScholar's own play | / 10186 (10178 to 10194) | 3/3 from FF |
 
+- The 13:43.6 movie needs slots 1 and 2 never used (all FF), BizHawk 2.11.1 and the core SubBSNESv115+. A new BizHawk save folder is all FF.
 - The 58-minute movie needs all four slots free of loadable saved games.
 - Guide to the 58:12.6 movie with every step and time: `credits-58min.md`.
 - Some notes count frames from 1 (README of 13:43.6, the log for the 61-minute movie), TAStudio from 0.

@@ -13,6 +13,7 @@ The game copies a save into its slot from front to back, once, with no "unfinish
 | Second Super Suit (item dupe) in Monstro Town | 2.5 ms | Done by hand once on an **original cartridge**, under 10 tries. [Notes](docs/dupes-and-party/monstro-town.md) |
 | Swap screen (いれかえ) without Bowser. With 3 or fewer members its cursor never stops and edits memory | 0.32 ms | REAL in emulators. 1 in 111 with human-like timing, or 93 tries on average if the save file is read in between. **No console hit yet.** [How it works](docs/save-cut/README.md), [by hand](docs/by-hand/README.md) |
 | Smithy's Factory with level 1 Mario, 6:04 after power-on | one instruction | TAS only. [Notes](docs/tas/factory-6min.md) |
+| Credits in **13:43.6**, slots 1 and 2 never used, parts of the opening by the TASer 0xwas | one instruction, twice | TAS only, played 3 of 3, not checked separately. [Movie](movies/README.md) |
 | Credits in 58:12.6 with no saved games in any slot | exact instructions | TAS only, held a separate check. [Notes](docs/tas/credits-58min.md) |
 | Two Marios in the party | 0.85 ms, then 1.2 ms | REAL in emulators, held a separate check. [Notes](docs/dupes-and-party/two-marios.md) |
 | Attack Scarf on Bowser | needs Swap | REAL in emulators, not checked separately. [Notes](docs/dupes-and-party/attack-scarf.md) |

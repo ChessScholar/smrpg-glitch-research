@@ -4,7 +4,7 @@ State of Dec 27 2026. All TOOL-ONLY, emulator only, no console.
 
 | Movie | Time | Needs | Disproof | In this repository |
 |---|---|---|---|---|
-| New game to the D of "The End" | **13:43** | two never-used slots (all FF) | none | not yet, it uses parts of another TASer's movie |
+| New game to the D of "The End" | **13:43** | two never-used slots (all FF) | none | `movies/SMRPG_JP_Credits_TAS_1343.bk2` (13:43.6, parts of the opening by 0xwas) |
 | The same, first own version | 17:13 | two never-used slots (all FF) | none | `movies/SMRPG_JP_Credits_TAS_baseline.bk2` |
 | The same without blank slots | **58:12.6** | no loadable saved game in any slot | held 4/4 with that limit | `movies/SMRPG_JP_Credits_no_saved_games_58min.bk2` |
 | Smithy's Factory | **6:04** | slot 1 never used (all FF) | none | `movies/SMRPG_JP_Factory_first_save.bk2` |
@@ -12,7 +12,7 @@ State of Dec 27 2026. All TOOL-ONLY, emulator only, no console.
 
 Details per movie: `movies.md`, `credits-58min.md`, `factory-6min.md`, `factory-normal-saves.md`. How to find a Reset Instruction number after any change: `reset-instruction-numbers.md`.
 
-**Credit:** the TASer 0xwas gave a faster name entry and a faster Bowser fight for the 13:43 movie.
+**Credit:** the TASer **0xwas** made these parts of the 13:43 movie: the timing of the file select and name entry, the Bowser fight, and the way through Mario's house after it.
 
 ## Open
 1. Disproof runs for the 13:43, 6:04 and 52 minute movies.
