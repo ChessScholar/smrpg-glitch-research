@@ -1,0 +1,4 @@
+-- 5 copies of the after-Bowser save made like a person would (load slot 3, one press, save over slot 1), 8 human-like jumps of file 2 on each
+load(rd(R_..'swap2.lua'))(); load(rd(R_..'rt.lua'))(); math.randomseed(78)
+for c=1,5 do local h=-1; while h<0 do savestate.load(IO..'fs0.State'); nav(cursor(),3); h=humanhop('one',2) end; nav(3,1); press('A',2,45); press('Up',2,20); press('A',2,200); joypad.set({Reset=true}); emu.frameadvance(); title(); savestate.save(IO..'c'..c..'.State'); local s=''
+ for j=1,8 do local g=-1; while g<0 do savestate.load(IO..'c'..c..'.State'); nav(cursor(),2); g=humanhop('one',2) end; nav(2,1); press('A',2,45); press('Up',2,20); savestate.save(IO..'z'..((c-1)*8+j)..'.State'); s=s..string.format('%02X ',g) end; P('copy',c,'height',string.format('%02X',memory.read_u8(0x3D4,D)),'new',s) end

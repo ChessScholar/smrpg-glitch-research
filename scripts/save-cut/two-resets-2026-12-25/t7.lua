@@ -1,0 +1,3 @@
+-- exact second window on the real erased slot with the traded file: scan from a save state
+first(23,10150); boottitle(); local T=need(sl(2):byte(1)); local t=TR[T]; P('needs',T); move(2); for i=1,8 do press('A',2,60); if room()~=0 and mode()==0xC0 then break end end; fa(180); moleGo(); trade(t); moleBack(); save(2); on(); loadslot(2); fa(7); hopBlock(); move(1); savestate.save(IO..'Y.State')
+local a,b,la; for n=7400,9400,4 do rs(n); if good(1) then a=a or n; b=n end; local s=sl(1); if s:byte(0x3C3)==3 and math.floor(s:byte(0x453)/4)%2==1 then la=n end end; P('second reset passes from',a,'to',b,'(step 4) =',b-a+4,'cuts; slot still repairable up to',la)

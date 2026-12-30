@@ -1,0 +1,10 @@
+# Swap without Bowser from a New Game, no presets (JP 1.0, Dec 25 2026)
+Steps for a person: NEW_GAME_ROUTE.md. Work folder smrpg-hunt-newgame (walks), smrpg-hunt-earlier\bz (tries).
+
+- Start: frame 176,522 of ChessScholar's own movie "Up to KGGG" (New Game from power-on, buttons only, Moleville after the mine cart, 604 coins, Mario 4, Mallow 5, Geno 7). From there scripted walking with buttons, in pieces joined by save states: shop, Mario's Pad save (slot 2), Booster Pass, Booster Tower, Bowser joins, Moleville trade, Mario's Pad save (slot 3). No fights. About 5 minutes of game time.
+- Bowser joining adds 3 (party size +1, member id +2). General trade at Moleville that takes 3 away with nothing prepared: buy Mega Cape (2C), buy and sell back one Finger Shot, 47 coins less, and the coins must drop past a multiple of 256: before the trade 256-302, 512-558 or 768-814 (calculated for every coin count, played with 554 to 507).
+- Other trades (calculated): any coins with (coins mod 256) of 16 or more: sell an Antidote Pin, buy 2 Mid Mushrooms, sell 1 (-16 coins). Mushroom Kingdom shop: buy and sell 1 Pick Me Up (-3 coins, played), needs coins mod 256 of 3 or more.
+- Mushroom Kingdom shop is the worse place: the walking Toad outside leaves a random value in $702C (save byte 41C), so 86 cuts are sure instead of 125. The first talk there can also give Mallow's key item (key list 80 to 82), so it would have to be done before the first save.
+- After one load and timed jump all 9 pairs of copies have 125 cuts (3C7-443) at equal height, 14 otherwise. Raw walked-up saves also differ in $701A (40A) and the camera; both go away after the load and jump.
+- Tries with random jumps, Resets aimed by the script at 29.0-29.8 ms, from power-on with that card: hits on try 1, 16 and 1 (3 of 3 rounds, ng_1.log to ng_3.log). Swap line and swap screen opened with Mario, Mallow, Geno, 554 coins.
+- Bowser joining is still needed once: no other way to set the Swap flag by hand was found (notes: smrpg-hunt-noreset, early swap). The never-used slot version needs no Bowser but is TOOL-ONLY.

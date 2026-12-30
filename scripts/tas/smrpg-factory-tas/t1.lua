@@ -1,0 +1,6 @@
+-- FORCED: just before save 1, refill all four slots with other contents, then play the movie's own last part unchanged
+if not LL then LL={}; for l in io.lines(R_..'long.inp') do LL[#LL+1]=l end end
+local function line(l) local t={}; local n=tonumber(l:sub(2,6)); if l:sub(8,8)=='r' then t.Reset=true; joypad.setanalog({['Reset Instruction']=n}) end; local b=l:sub(11,22); for i=1,12 do if b:sub(i,i)~='.' then t['P1 '..ORDER[i]]=true end end; joypad.set(t); FA(); if t.Reset then joypad.setanalog({['Reset Instruction']=''}) end end
+for _,q in ipairs(FILLS) do savestate.load(IO..'e0.State'); if q~='FF' then if q~='00' then math.randomseed(tonumber(q)) end; for i=0,0x1FFF do memory.write_u8(i,(q=='00') and 0 or math.random(0,255),D) end; if MARK then for s=0,3 do memory.write_u8(s*0x800,255,D) end end end
+ local s460=string.format('%02X %02X',memory.read_u8(0x460,D),memory.read_u8(0xC60,D)); for n=176522,191811 do line(LL[n]) end
+ P(q,MARK and 'slots marked empty first' or 'slots not marked','| 460 of slots 1,2 before:',s460,'| end:',st(),room()==220 and 'FACTORY' or 'NOT THE FACTORY','| slot 2 ok',yn(good(2)),'slots 3,4 byte 1:',string.format('%02X %02X',memory.read_u8(0x1001,D),memory.read_u8(0x1801,D))) end

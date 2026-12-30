@@ -1,0 +1,27 @@
+# 15 more places the game trusts something it never checks (second list)
+None repeat round1-2026-12-24/IDEAS_ROUND1.md. Score = payoff (1-5) x chance (1-5) / cost (1-5), given before testing; a judgement, not a measurement.
+Code addresses are JP 1.0. "2 systems" = two systems never meant to meet. FORCED = memory was edited. Nothing here is REAL.
+Tests ran in headless Snes9x from the practice saves. Scripts are in scripts/ .
+
+| # | Idea | Trigger | Payoff | Cheapest test that kills it | Score | Status |
+|---|---|---|---|---|---|---|
+| 1 | Level-up after a Super Star uses the party order copied when the box was hit, but the live order for whose growth is applied (C2:DC69, C2:DEB7) (2 systems: star + party swap menu) | hit the box, X, swap two members, kill, level up | growth and moves go to the wrong character | swap, level up, compare stats with an unswapped run | 12 | WORKS, JP and US, one run each. EXP and position edited. Probably the known Ability Swap |
+| 2 | The star's end timer and a healing effect share timer slot 3 and $7022 (events 3076/3079 and 3075) (2 systems) | heal from the Toad in L328 (ev 397), the vault chest in L31 (ev 3820) or the L166 mushroom (ev 3288) with a star on | star that never ends | overwrite the slot, see if the star ends; then compare walking time with star time | 10 | FORCED, works JP and US. No known route is fast enough |
+| 3 | The star's end script may run over other scripts and turns all buttons on (ev 3079) (2 systems) | star runs out during a cutscene or talk | walking during a cutscene | let it expire in a room-entry scene and in talks | 10 | Not found: 1 scene, 4 talks (JP, FORCED star) |
+| 4 | X keeps the field running for about 11 frames before the menu opens; exits still work (2 systems) | X while crossing an exit | wrong room or position | sweep X over every frame around one exit | 8 | Not found: 28 press frames at the L76 exit, JP and US |
+| 5 | Star prize index $7E:004C is kept in general scratch memory (2 systems) | open menus during a star | bigger EXP per kill | read $004C after each submenu | 6 | DEAD for the menu, JP and US |
+| 6 | "Do not touch enemies" flag $707C.3 set after fleeing or a star is cleared only by a timer that a room change cancels (2 systems) | leave the room within 64 frames | no encounters | set the flag, change rooms, touch enemies | 6 | FORCED: flag survives the exit but enemies still start fights. DEAD |
+| 7 | Full bag while X is pending: the gift command is run again later (C0:C592) (2 systems) | gift with a full bag just after X | item copies | read the retry code | 6 | DEAD by code: it steps back exactly one command and gave nothing yet |
+| 8 | A waiting exit ($3174) is cleared on room load, but not on the reload used after the menu (C0:0393) (2 systems) | a tile that is both exit and trigger, where the script opens a menu or fight | leave a room mid-event | list tiles with both: 21 found, first try L193, L205, L440 | 4 | untested |
+| 9 | Starting a script while others run always takes script slot 2 without checking it is free (C0:B8D6, a branch that goes nowhere) (2 systems) | a third script starts in a room that uses command FD 42 | a script is cut off half way | in an FD 42 room, touch an NPC while two scripts run | 4 | untested |
+| 10 | Star order and level copy is skipped if an old copy is still there (C2:DC69 tests $0810) | a star cut short, then a second star with a new party | level-ups for the wrong member | read $0810 after a cut-short star | 3 | untested |
+| 11 | Marrymore Chapel L153 runs a chain of scripts on timer slots 0 and 1 with no check that the slot is free | upset the order of the item chase | chase breaks or skips | log both slots during the chase | 3 | untested |
+| 12 | Fight command 49 takes its fight number from $700E and background from $70A7, the box prize byte, unchecked (C0:45D8) (2 systems) | a box or script changes $70A7 just before | wrong fight or background | list scripts using 49 and whether each sets both first | 2.5 | untested |
+| 13 | A script can only remember one return point (C0:5440) | scripts 531 and 3478, which call a script that calls another | rest of the scene is skipped | run both and see if the end is missing | 2 | untested |
+| 14 | A script has only one loop counter (C0:5474) | script 3738 loops around script 275, which loops too | scene cut short or stuck | run it once | 2 | untested |
+| 15 | Fleeing uses timer slot 1, which some room timers also use (2 systems) | flee in a room with its own timer | room timer lost | list rooms where both can happen | 2 | DEAD by scan: no room has both |
+
+## Details
+- #1: with Peach and Mallow swapped, Mallow reached level 10 without the move he learns there (move bytes E001 without the swap, E000 with it), and both got each other's kind of stat growth. Swap: down x6, A, A on Peach, right, down, A.
+- #2 walking time: a star lasts 600 frames in all. Shortest straight-line walk at the measured top speed, with the world map and script warps counted as free: 608 frames to the vault from Land's End, 640 from the Sea; 620 or more to the Toad; 824 or more to L166. Doors cost about 9 more each. This ignores wide exits, which could save a little. Reopen it if Mario can be moved faster than 2 px a frame or a star box nearer to a healer turns up.
+- Scans cover event scripts reached from floor triggers, NPCs, room entrances and each other. Scripts started some other way are not covered.

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A to Reset practice</title>
+<style>
+:root{--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.12);--series:#257de0;--good:#0aac23;--goodtext:#006c10;--warn:#dc3c3d;--track:#ececec}
+@media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.14);--series:#338ced;--goodtext:#53c556;--track:#2c2c2c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;line-height:1.25;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 10px}
+p{margin:0 0 10px}
+.sub{color:var(--ink2);margin-bottom:18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px}
+ol{margin:0;padding-left:22px}
+button{font:inherit;padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer}
+button.main{background:var(--series);border-color:transparent;color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--series);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#result{min-height:128px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+#gap{font-size:60px;font-weight:650;line-height:1.1}
+#gap small{font-size:26px;font-weight:500;color:var(--ink2)}
+#verdict{font-size:18px;min-height:27px}
+#state{color:var(--ink2);margin-left:auto}
+#state b{color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}#gap{font-size:48px}}
+.tile{border:1px solid var(--border);border-radius:8px;padding:10px 12px;min-width:0}
+.tile .k{color:var(--ink2);font-size:14px}
+.tile .v{font-size:23px;font-weight:600;line-height:1.35}
+.tile .n{color:var(--ink2);font-size:13px;line-height:1.35}
+.meter{position:relative;height:16px;border-radius:4px;background:var(--track);overflow:hidden}
+#bar{position:absolute;inset:0 auto 0 0;width:0;background:var(--series)}
+#thr{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+label{display:block;font-size:14px;color:var(--ink2);margin:12px 0 4px}
+input[type=range]{width:100%;accent-color:var(--series)}
+select{font:inherit;max-width:100%;padding:6px;border-radius:6px;background:var(--surface);color:var(--ink);border:1px solid var(--border)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--ink2);font:12px system-ui,"Segoe UI",sans-serif}
+.chart{position:relative}
+#tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:13px;display:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+table{border-collapse:collapse;font-size:14px;margin-top:8px}
+td,th{padding:3px 16px 3px 0;text-align:left;font-variant-numeric:tabular-nums}
+.note{color:var(--ink2);font-size:14px}
+#err{color:var(--warn)}
+</style>
+</head>
+<body>
+<main>
+<h1>A to Reset practice</h1>
+<p class="sub">Times the gap between two clicks with your microphone. The target is 37 ms.</p>
+
+<section class="card">
+<ol>
+<li>Switch the console off. Hold the controller near the Reset button and put the mic right by A, because A is much quieter than Reset.</li>
+<li>Press <b>Start listening</b> and allow the microphone.</li>
+<li>Press A, then Reset. Keep both down until you've heard both clicks, then let go.</li>
+<li>Wait for <b>Ready</b> before the next try.</li>
+</ol>
+<div class="row" style="margin-top:14px"><button class="main" id="start">Start listening</button><select id="dev" aria-label="Microphone" hidden></select><span id="state" role="status">Not listening</span></div>
+<p id="err" role="alert" hidden style="margin:10px 0 0"></p>
+</section>
+
+<section class="card" id="result" aria-live="polite"><div id="gap">-- <small>ms</small></div><div id="verdict">No tries yet</div></section>
+
+<section class="card">
+<h2 id="lasthead">Last 20 tries</h2>
+<div class="tiles">
+<div class="tile"><div class="k">Average</div><div class="v" id="avg">--</div><div class="n">target 37 ms</div></div>
+<div class="tile"><div class="k">Spread</div><div class="v" id="sd">--</div><div class="n">smaller is better</div></div>
+<div class="tile"><div class="k">You tend to be</div><div class="v" id="bias">--</div><div class="n" id="biasn">&nbsp;</div></div>
+<div class="tile"><div class="k">Odds per try</div><div class="v" id="odds">--</div><div class="n" id="oddsn">needs 5 tries</div></div>
+</div>
+</section>
+
+<section class="card">
+<h2>Gap in ms, one dot per try</h2>
+<div class="chart"><svg id="plot" viewBox="0 0 800 240" role="img" aria-label="Gap of each try in milliseconds"></svg><div id="tip"></div></div>
+<div class="row" style="margin-top:10px"><button id="undo" disabled>Remove last try</button><button id="clear" disabled>Start over</button></div>
+<details style="margin-top:10px"><summary>All tries as a table</summary><table><thead><tr><th>Try</th><th>Gap</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></details>
+</section>
+
+<section class="card">
+<h2>Sensitivity</h2>
+<div class="meter" aria-hidden="true"><div id="bar"></div><div id="thr"></div></div>
+<p class="note" style="margin-top:6px">Each click should push the bar past the black or white line. Room noise should stay well below it.</p>
+<label for="sens">Sensitivity (right hears quieter clicks)</label><input type="range" id="sens" min="0" max="100" value="50">
+<label for="mingap">Shortest gap that counts as two clicks: <span id="mgv">12</span> ms (raise it if one click counts twice)</label><input type="range" id="mingap" min="6" max="25" value="12">
+</section>
+
+<section class="card">
+<h2>What this can and can't tell you</h2>
+<p>It measures the <b>sound of the clicks</b>, not when the console reads A or stops. A button can click slightly before or after it makes contact, so your best average on the console may not be exactly 37 ms. The spread is the number to work on. If your real tries keep coming out too early, aim for a longer gap.</p>
+<p>It can't tell which button you pressed first, so always press A first. If you let go of A before Reset clicks, the try is usually thrown out, but now and then the release can be taken for Reset.</p>
+<p>The odds are calculated for the setup with preset 015 alone and the corner. They include the luck of when the game reads A and an average chance that the jump fits, and they assume your aim is right.</p>
+<p style="margin:0">The sound is handled on this PC. Nothing is recorded, saved or sent, and the page is blocked from connecting to anything.</p>
+</section>
+</main>
+
+<script id="core">
+"use strict";
+// ---- click detector: no page code in here, so it can be tested on its own ----
+function makeDetector(sr, onTry) {
+  const o = { sens: 50, minGap: 12, maxGap: 100, window: 150 };
+  // two high-pass steps at 300 Hz take out mains hum but keep the soft thud of a rubber button
+  const a = Math.exp(-2 * Math.PI * 300 / sr); let x1 = 0, y1 = 0, y2 = 0, z1 = 0;
+  const W = Math.max(8, Math.round(sr * 0.0005)); const sq = new Float32Array(W); let si = 0, sum = 0, n = 0;
+  const N = Math.round(sr * 0.4); const ring = new Float32Array(N);      // high-passed sound, last 0.4 s
+  let noise = 0.0005, blk = 0, blkN = 0; const B = Math.round(sr * 0.01);
+  let level = 0, state = 'warm', trig = 0, released = false, lastLoud = -1e9, warmEnd = Math.round(sr * 0.5);
+  const factor = () => Math.pow(10, (34 - o.sens * 0.24) / 20);          // 34 dB (left) to 10 dB (right) above the room
+  const thr = () => Math.max(0.0006, noise * factor());
+  function finish() {
+    const pre = Math.round(sr * 0.006), len = pre + Math.round(sr * o.window / 1000), from = trig - pre, s = new Float32Array(len);
+    for (let i = 0; i < len; i++) { const k = from + i; s[i] = k < 0 ? 0 : ring[k % N]; }
+    const res = analyse(s, sr, thr(), o); released = (res.after || 0) >= 1; onTry(res);
+  }
+  return {
+    o, thr, get level() { return level; }, get noise() { return noise; }, get state() { return state; },
+    push(buf) {
+      let top = 0;
+      for (let i = 0; i < buf.length; i++) {
+        const x = buf[i]; const y = a * (y1 + x - x1); x1 = x; y1 = y; const z = a * (z1 + y - y2); y2 = y; z1 = z;
+        ring[n % N] = z; const q = z * z; sum += q - sq[si]; sq[si] = q; si = (si + 1) % W;
+        const env = Math.sqrt(Math.max(0, sum) / W); if (env > top) top = env;
+        blk += q; if (++blkN === B) {                                     // room noise: quick to fall, slow to rise
+          const r = Math.sqrt(blk / B); noise += (r < noise ? 0.2 : (state === 'warm' ? 0.2 : (r < thr() / 2 ? 0.02 : 0.0005))) * (r - noise); noise = Math.max(noise, 0.00003); blk = 0; blkN = 0; }
+        const T = thr(); if (env >= T) lastLoud = n;
+        if (state === 'warm') { if (n > warmEnd) state = 'ready'; }
+        else if (state === 'ready') { if (env >= T) { trig = n; state = 'hear'; } }
+        else if (state === 'hear') { if (n - trig > sr * (o.window + 2) / 1000) { state = 'wait'; finish(); } }
+        else if (state === 'wait') {                                     // letting go also clicks: wait for that sound, or 2 s, before the next try
+          if (env >= T && n - trig > sr * 0.2) released = true;
+          if (n - lastLoud > sr * 0.45 && n - trig > sr * (released ? 0.9 : 2)) state = 'ready'; }
+        n++;
+      }
+      level = Math.max(top, level * 0.93);
+    }
+  };
+}
+// s = 6 ms before the first loud moment, then 150 ms. returns {gap} in ms, or {gap:null, why}
+function analyse(s, sr, T, o) {
+  const ms = sr / 1000, w = Math.max(4, Math.round(0.4 * ms)), L = s.length, env = new Float32Array(L); let sum = 0;
+  for (let i = 0; i < L; i++) { sum += s[i] * s[i]; if (i >= w) sum -= s[i - w] * s[i - w]; env[i] = Math.sqrt(Math.max(0, sum) / w); }
+  const on = []; let i = Math.round(1 * ms);
+  while (i < L) {
+    if (env[i] >= T) {
+      // a click is a sudden rise: clearly louder than the 1 to 4 ms just before it
+      let m = 0, c = 0; for (let k = Math.max(0, i - Math.round(4 * ms)); k < i - Math.round(1 * ms); k += 4) { m += env[k] * env[k]; c++; }
+      const before = c ? Math.sqrt(m / c) : 0;
+      if (env[i] > 2 * before) {
+        let p = 0; const e = Math.min(L, i + Math.round(3 * ms)); for (let k = i; k < e; k++) if (env[k] > p) p = env[k];
+        if (p > 2.5 * before) {
+          let j = Math.max(0, i - Math.round(1.2 * ms)), pk = 0; for (let k = j; k < e; k++) { const v = Math.abs(s[k]); if (v > pk) pk = v; }
+          while (j < e && Math.abs(s[j]) < 0.3 * pk) j++;
+          on.push({ t: j / ms, p }); i += Math.round(3 * ms); continue;
+        }
+      }
+    }
+    i++;
+  }
+  if (!on.length) return { gap: null, why: 'none' };
+  // a finger landing on the button or an echo is quieter than the click itself, so skip sounds much quieter than what follows
+  const max = Math.max(...on.map(q => q.p)), top = q => q.reduce((m, v) => Math.max(m, v.p), 0);
+  const first = on.find(q => q.p >= 0.05 * max && q.p >= 0.45 * top(on.filter(v => v.t > q.t && v.t <= q.t + o.minGap)));
+  const later = on.filter(q => q.t - first.t >= o.minGap), near = later.filter(q => q.t - first.t <= o.maxGap), M = top(near), loud = later.filter(q => q.p >= 0.08 * first.p);
+  const second = M >= 0.08 * first.p ? near.find(q => q.p >= 0.45 * M) : loud[0];
+  if (!second) return { gap: null, why: 'one' };
+  // a third clear sound close by means the pair is a guess (button let go early, finger tap), so don't count it
+  const clear = []; for (const q of on) if (q.t >= first.t && q.t <= Math.max(first.t + 100, second.t + 25) && q.p >= 0.3 * Math.min(first.p, second.p) && !clear.some(c => q.t - c.t < 8 && q.p < 1.2 * c.p)) clear.push(q);
+  if (clear.length > 2) return { gap: null, why: 'three', after: 1 };
+  const gap = second.t - first.t, after = loud.filter(q => q.t > second.t + 1).length; return gap > o.maxGap ? { gap: null, why: 'far', far: gap, after } : { gap, after };
+}
+// ---- odds: chance per try for the 015-alone corner setup ----
+const TARGET = 37, LO = 30, HI = 45, WIN = 0.1475, CENTER = 37.74, FRAME = 16.64;   // WIN = 0.322 ms when the jumps fit (39%), 0.036 ms when not
+function phi(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2), e = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x / 2); return x >= 0 ? (1 + e) / 2 : (1 - e) / 2; }
+function chance(sd, off) { sd = Math.max(sd, 0.5); let p = 0; const n = 800; for (let u = 0; u < n; u++) { const c = off + ((u + 0.5) / n - 0.5) * FRAME; const z = c / sd; p += WIN / sd * Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI); } return p / n; }
+function stats(g) { const n = g.length; if (!n) return null; const m = g.reduce((a, b) => a + b, 0) / n; const sd = n > 1 ? Math.sqrt(g.reduce((a, b) => a + (b - m) * (b - m), 0) / (n - 1)) : null; return { n, m, sd }; }
+</script>
+
+<script id="ui">
+"use strict";
+const $ = id => document.getElementById(id), tries = []; let det = null, ctx = null, stream = null, raf = 0, keep = null;
+const verdictOf = g => g < LO ? ['✕', 'Too early, by ' + (LO - g).toFixed(1) + ' ms'] : g > HI ? ['✕', 'Too late, by ' + (g - HI).toFixed(1) + ' ms'] : ['✓', 'Good'];
+const WHY = { one: 'Only heard one click, not counted. Try more sensitivity, or move the mic closer to A.', far: 'Second click came too long after the first, not counted.', three: 'Heard more than two clicks close together, not counted. Keep both buttons down a bit longer.', none: 'Heard a noise, but no clear click. Not counted.' };
+function heard(r) {
+  if (r.gap === null) { $('verdict').textContent = WHY[r.why]; $('verdict').style.color = 'var(--ink2)'; $('gap').innerHTML = '-- <small>ms</small>'; return; }
+  tries.push(r.gap); draw(true);
+}
+function draw() {
+  const n = tries.length; $('undo').disabled = $('clear').disabled = !n;
+  if (n) { const g = tries[n - 1], v = verdictOf(g); $('gap').innerHTML = g.toFixed(1) + ' <small>ms</small>'; $('verdict').textContent = v[0] + ' ' + v[1]; $('verdict').style.color = v[1] === 'Good' ? 'var(--goodtext)' : 'var(--ink)'; }
+  else { $('gap').innerHTML = '-- <small>ms</small>'; $('verdict').textContent = 'No tries yet'; $('verdict').style.color = ''; }
+  const s = stats(tries.slice(-20)); $('lasthead').textContent = n > 20 ? 'Last 20 of ' + n + ' tries' : n ? 'Your ' + n + (n === 1 ? ' try' : ' tries') : 'Last 20 tries';
+  $('avg').textContent = s ? s.m.toFixed(1) + ' ms' : '--'; $('sd').textContent = s && s.sd !== null ? s.sd.toFixed(1) + ' ms' : '--';
+  if (s) { const d = s.m - TARGET; $('bias').textContent = Math.abs(d) < 1.5 ? 'On target' : Math.abs(d).toFixed(1) + ' ms ' + (d < 0 ? 'early' : 'late'); $('biasn').textContent = Math.abs(d) < 1.5 ? '\u00a0' : d < 0 ? 'wait longer before Reset' : 'press Reset sooner'; }
+  else { $('bias').textContent = '--'; $('biasn').textContent = '\u00a0'; }
+  if (s && s.n >= 5) { const a = 1 / chance(s.sd, 0), b = 1 / chance(s.sd, s.m - CENTER), f = x => x < 1000 ? Math.round(x) : x < 100000 ? (Math.round(x / 100) * 100).toLocaleString('en-US') : '100,000+';
+    $('odds').textContent = '1 in ' + f(a); $('oddsn').textContent = b > a * 1.05 ? '1 in ' + f(b) + ' at your current average' : 'with this spread'; }
+  else { $('odds').textContent = '--'; $('oddsn').textContent = 'needs 5 tries'; }
+  const tb = $('rows'); tb.textContent = ''; tries.forEach((g, i) => { const tr = document.createElement('tr'); [i + 1, g.toFixed(1) + ' ms', verdictOf(g)[1]].forEach(t => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); }); tb.prepend(tr); });
+  plot();
+}
+const NS = 'http://www.w3.org/2000/svg';
+function el(t, a, txt) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt !== undefined) e.textContent = txt; $('plot').appendChild(e); return e; }
+function plot() {
+  $('plot').textContent = ''; const show = tries.slice(-40), off = tries.length - show.length, L = 34, R = 790, T = 10, B = 214, max = 100, Y = v => B - (B - T) * Math.min(v, max) / max, X = i => L + 18 + (R - L - 36) * (show.length < 20 ? i / 19 : i / (show.length - 1));
+  el('rect', { x: L, y: Y(HI), width: R - L, height: Y(LO) - Y(HI), fill: 'var(--good)', 'fill-opacity': .14 });
+  for (const v of [0, 20, 40, 60, 80, 100]) { el('line', { x1: L, x2: R, y1: Y(v), y2: Y(v), stroke: v ? 'var(--grid)' : 'var(--axis)', 'stroke-width': 1 }); el('text', { x: L - 8, y: Y(v) + 4, 'text-anchor': 'end' }, v); }
+  el('line', { x1: L, x2: R, y1: Y(TARGET), y2: Y(TARGET), stroke: 'var(--good)', 'stroke-width': 1.5 });
+  el('text', { x: R - 4, y: Y(HI) - 5, 'text-anchor': 'end' }, 'good: 30 to 45, target 37');
+  el('text', { x: L + 18, y: 234 }, show.length ? 'try ' + (off + 1) : 'try 1'); if (show.length > 1) el('text', { x: X(show.length - 1), y: 234, 'text-anchor': 'middle' }, tries.length);
+  show.forEach((g, i) => { const last = i === show.length - 1; el('circle', { cx: X(i), cy: Y(g), r: last ? 7 : 4.5, fill: 'var(--series)', stroke: 'var(--surface)', 'stroke-width': 2 }); });
+  show.forEach((g, i) => { const h = el('circle', { cx: X(i), cy: Y(g), r: 14, fill: 'transparent' }); h.addEventListener('pointerenter', () => { const t = $('tip'), b = $('plot').getBoundingClientRect(); t.textContent = 'Try ' + (off + i + 1) + ': ' + g.toFixed(1) + ' ms'; t.style.display = 'block'; t.style.left = Math.min(X(i) / 800 * b.width + 10, b.width - 120) + 'px'; t.style.top = Math.max(0, Y(g) / 240 * b.height - 34) + 'px'; }); h.addEventListener('pointerleave', () => $('tip').style.display = 'none'); });
+}
+const DB = v => Math.max(0, Math.min(1, (20 * Math.log10(Math.max(v, 1e-6)) + 80) / 80));
+function tick() { if (!det) return; $('bar').style.width = DB(det.level) * 100 + '%'; $('thr').style.left = DB(det.thr()) * 100 + '%'; const s = det.state; $('state').innerHTML = s === 'ready' ? '<b>Ready</b>' : s === 'hear' ? 'Heard it' : s === 'warm' ? 'Listening to the room' : 'Wait'; raf = requestAnimationFrame(tick); }
+const CAP = "registerProcessor('cap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const c=i[0]&&i[0][0];if(c)for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===1024){this.port.postMessage(this.b);this.b=new Float32Array(1024);this.n=0}}return true}})";
+async function start(id) {
+  stop(); $('err').hidden = true; $('start').disabled = true;
+  try {
+    if (!navigator.mediaDevices) throw new Error('This browser gives no microphone to a page opened from a file. Open it in Chrome or Edge.');
+    const audio = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }; if (id) audio.deviceId = { exact: id };
+    stream = await navigator.mediaDevices.getUserMedia({ audio }); ctx = new AudioContext({ latencyHint: 'interactive' }); await ctx.resume();
+    det = makeDetector(ctx.sampleRate, heard); settings(); const src = ctx.createMediaStreamSource(stream);
+    if (!ctx.audioWorklet) throw new Error('This browser is missing a part the page needs. Open it in Chrome or Edge.');
+    await ctx.audioWorklet.addModule('data:text/javascript,' + encodeURIComponent(CAP));
+    const w = new AudioWorkletNode(ctx, 'cap', { numberOfOutputs: 0, channelCount: 1, channelCountMode: 'explicit' }), d = det; w.port.onmessage = e => { if (det === d) d.push(e.data); }; src.connect(w); keep = [src, w];
+    const cur = stream.getAudioTracks()[0].getSettings().deviceId, list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'), sel = $('dev'); sel.textContent = ''; list.forEach(d => { const op = document.createElement('option'); op.value = d.deviceId; op.textContent = d.label || 'Microphone'; op.selected = d.deviceId === cur; sel.appendChild(op); }); sel.hidden = list.length < 2;
+    $('start').textContent = 'Stop listening'; tick();
+  } catch (e) { stop(); $('err').textContent = e.name === 'NotAllowedError' ? 'The microphone was blocked. Allow it for this page, then press Start listening again.' : e.name === 'NotFoundError' ? 'No microphone found. Plug one in, then press Start listening again.' : 'The microphone did not start: ' + e.message; $('err').hidden = false; }
+  $('start').disabled = false;
+}
+function stop() { cancelAnimationFrame(raf); det = null; keep = null; if (stream) stream.getTracks().forEach(t => t.stop()); if (ctx) ctx.close(); stream = ctx = null; $('start').textContent = 'Start listening'; $('state').textContent = 'Not listening'; $('bar').style.width = 0; }
+function settings() { $('mgv').textContent = $('mingap').value; if (det) { det.o.sens = +$('sens').value; det.o.minGap = +$('mingap').value; } }
+$('start').onclick = () => det ? stop() : start(); $('dev').onchange = () => start($('dev').value);
+$('sens').oninput = $('mingap').oninput = settings;
+$('undo').onclick = () => { tries.pop(); draw(); }; $('clear').onclick = () => { tries.length = 0; draw(); };
+draw();
+</script>
+</body>
+</html>

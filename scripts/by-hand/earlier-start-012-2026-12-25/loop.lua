@@ -1,0 +1,5 @@
+-- the written loop, continuing the same run: no save states, no memory writes. Judge slot 1 only by what file select shows
+load(rd(R_..'st.lua'))(); local t0=os.time(); local hit=false
+while os.time()-t0<LIM and not hit do NT=(NT or 0)+1; local h=lj(2,2); nav(2,1); fa(math.random(0,20)); press('A',2,45); press('Up',2,20); fa(math.random(0,30)); local oh=memory.read_u8(0x3D4,D); local t=LO+(HI-LO)*math.random(); local f,k=when2(t); rawreset(f,k); title()
+ local lv,st5=first(1),memory.read_u8(0x4C5,D); local see=lv==255 and 'empty' or ('LV '..lv..', '..st5..' stars'); P(NT,'heights',string.format('%02X/%02X',oh,h%256),string.format('%.3f ms',t),see)
+ if see=='LV 4, 3 stars' then hit=true; shot('p_hit'); wr(IO..'hit.bin',sram(0,0x2000)); swapcheck('p'); P('DONE HIT') elseif see~='LV 5, 3 stars' then local s=first(3)~=255 and 3 or 4; pick(s); LS=s; local h2=humanhop('one',2); if h2<0 then eyesB(2) end; store(1); P('  slot 1 put back from slot',s,cam(1),'LV',first(1)); plainreset() end end

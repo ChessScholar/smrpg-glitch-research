@@ -1,0 +1,5 @@
+-- sum check: slot 1 = after-Bowser save whose coins/items make the wide window pass. bytes come from the 012 file up to cut 300 hex, rest from the traded file, coins +3 (hand-built, FORCED)
+load(rd(R_..'swap2.lua'))(); load(rd(R_..'rt.lua'))()
+putsram(R_..'img/on0.bin'); local N=sram(0x800,0x7FE); local O=sram(0,0x7FE); local o={O:byte(1,-1)}; o[0xB0]=o[0xB0]+3; local t=0; for i=1,0x7FC do t=t+o[i] end; t=0xFFFF-t%65536; o[0x7FD]=t%256; o[0x7FE]=math.floor(t/256)
+for i=1,0x7FE do memory.write_u8(i-1,(i<=0x300) and N:byte(i) or o[i],D) end; local c=rd(R_..'img/on0.bin'); memory.write_u8(0x7FE,1,D)
+joypad.set({Power=true}); emu.frameadvance(); title(); shot('sumcheck'); P('sum check slot 1 LV',memory.read_u8(0,D),'stars',memory.read_u8(0x4C5,D),'members',memory.read_u8(0x3C2,D))
